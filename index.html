@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Atlas Anatomi 3D</title>
+<meta name="claude:search" content="Atlas anatomi manusia 3D interaktif yang bisa diputar dan di-zoom, dengan lapisan kulit, otot luar, tengah dan dalam, rangka, sendi, organ, pembuluh darah, saraf dan kelenjar getah bening. Ketuk bagian tubuh untuk melihat namanya dalam Bahasa Indonesia, Latin dan Inggris, cari struktur, sembunyikan atau isolasi bagian. Tampilan gelap dengan model 3D berwarna seperti atlas medis."><meta name="theme-color" content="#0f1720">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#0f1720;--panel:#17212c;--line:#2a3746;--tx:#e8eef4;--mut:#9aabbd;--acc:#3fc6e6;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#24323f 0%,#121b24 55%,#0b1117 100%);color:var(--tx);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+header{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px;pointer-events:none}
+header h1{margin:0;font-size:17px;font-weight:650;letter-spacing:.2px;text-shadow:0 1px 6px #000a}
+header h1 small{display:block;font-size:11px;font-weight:400;color:var(--mut)}
+.tools{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 62px);display:flex;flex-direction:column;gap:8px;z-index:5}
+.tools button,.vbtn{width:46px;height:46px;border-radius:13px;border:1px solid var(--line);background:#17212cd9;backdrop-filter:blur(6px);color:var(--tx);display:grid;place-items:center;font-size:11px;padding:0}
+.tools button svg{width:22px;height:22px}
+.tools button.on{background:var(--acc);color:#04222b;border-color:var(--acc)}
+.tools button:disabled{opacity:.35}
+.tools button span{font-size:9px;margin-top:-6px}
+.panel{position:fixed;left:0;right:0;bottom:0;max-height:72vh;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .25s ease;z-index:20;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.panel.open{transform:none}
+.phead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
+.phead h2{margin:0;font-size:16px}
+.close{background:none;border:0;color:var(--mut);font-size:24px;line-height:1;padding:4px 8px}
+.pbody{overflow:auto;padding:0 14px 16px}
+#presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+#presets button,.chip{border:1px solid var(--line);background:#1f2b38;color:var(--tx);border-radius:999px;padding:7px 12px;font-size:13px}
+#presets button.on{background:var(--acc);color:#04222b;border-color:var(--acc)}
+.lrow{display:flex;align-items:center;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #222e3b}
+.lrow label{display:flex;align-items:center;gap:10px;flex:1}
+.lrow input{width:20px;height:20px;accent-color:var(--acc)}
+.dot{width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 2px #0003 inset}
+.op{background:#1f2b38;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:5px 8px;font-size:12px;min-width:50px}
+.note{color:var(--mut);font-size:12px;margin:10px 2px}
+#q{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0f1720;color:var(--tx);font-size:16px;outline:none}
+#q:focus{border-color:var(--acc)}
+.res{padding:10px 4px;border-bottom:1px solid #222e3b}
+.res b{font-weight:600}.res em{font-size:11px;color:var(--acc);margin-left:6px;font-style:normal}
+.res small{display:block;color:var(--mut);font-style:italic;font-size:12.5px}
+.empty{color:var(--mut);padding:14px 4px}
+.vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.vgrid button{padding:12px;border-radius:12px;border:1px solid var(--line);background:#1f2b38;color:var(--tx);font-size:14px}
+#card{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);background:#17212cf2;backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;transform:translateY(130%);transition:transform .22s ease;z-index:10}
+#card.open{transform:none}
+#cName{font-size:18px;font-weight:650;margin-right:28px}
+#cLat{font-style:italic;color:#cfe3ee;margin-top:2px}
+#cEn{color:var(--mut);font-size:13px}
+#cPath,#cLayer{color:var(--mut);font-size:11.5px;margin-top:4px}
+.cbtns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.cbtns button{flex:1;min-width:70px;padding:9px 6px;border-radius:10px;border:1px solid var(--line);background:#1f2b38;color:var(--tx);font-size:13px}
+#bClose{position:absolute;right:8px;top:6px}
+#label{position:fixed;left:0;top:0;pointer-events:none;z-index:6;background:#0b1117e6;border:1px solid var(--acc);color:#fff;font-size:12.5px;padding:4px 9px;border-radius:8px;white-space:nowrap;margin:-34px 0 0 0;translate:-50% 0;transition:opacity .15s}
+#label::after{content:"";position:absolute;left:50%;bottom:-7px;width:2px;height:7px;background:var(--acc)}
+#progress{position:fixed;top:calc(env(safe-area-inset-top) + 58px);left:50%;transform:translateX(-50%);background:#17212ce6;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12px;z-index:8;width:min(260px,70vw);text-align:center}
+#progress div{height:3px;background:#2a3746;border-radius:3px;margin-top:5px;overflow:hidden}
+#progress i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 100px);transform:translate(-50%,-10px);background:#0b1117ee;border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;transition:.2s;z-index:30;pointer-events:none;max-width:85vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#splash{position:fixed;inset:0;display:grid;place-items:center;z-index:40;background:#0f1720;transition:opacity .4s}
+#splash div{text-align:center}#splash img{width:84px;height:84px;border-radius:20px}
+#splash p{color:var(--mut);font-size:13px}
+.info p{margin:8px 0;font-size:13.5px}.info a{color:var(--acc)}
+.big{width:100%;padding:12px;border-radius:12px;border:0;background:var(--acc);color:#04222b;font-weight:650;font-size:14px;margin-top:6px}
+.big:disabled{opacity:.6}
+@media (min-width:800px){.panel{left:auto;right:12px;bottom:12px;width:380px;border-radius:18px;border:1px solid var(--line)}#card{left:auto;right:12px;width:380px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="splash"><div><img src="icons/icon-192.png" alt=""><h3>Atlas Anatomi 3D</h3><p>Menyiapkan model…</p></div></div>
+<header><h1>Atlas Anatomi 3D<small>Ketuk bagian untuk melihat namanya</small></h1></header>
+
+<div class="tools">
+  <button id="bLayers" title="Lapisan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5" opacity=".5"/></svg></button>
+  <button id="bSearch" title="Cari"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button id="bView" title="Sudut pandang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button id="bPeel" title="Mode kupas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20 20 4"/><path d="M14 4h6v6"/><path d="M4 14v6h6"/></svg></button>
+  <button id="bUndo" title="Batalkan sembunyi" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button id="bShowAll" title="Tampilkan semua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+  <button id="bInfo" title="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+</div>
+
+<div id="progress" hidden><span>Memuat…</span><div><i></i></div></div>
+<div id="label" hidden></div>
+<div id="toast"></div>
+
+<div id="card">
+  <button class="close" id="bClose">×</button>
+  <div id="cName"></div><div id="cLat"></div><div id="cEn"></div>
+  <div id="cPath"></div><div id="cLayer"></div>
+  <div class="cbtns">
+    <button id="bHide">Sembunyikan</button><button id="bIso">Isolasi</button>
+    <button id="bFocus">Fokus</button><button id="bParent">Induk</button>
+  </div>
+</div>
+
+<section class="panel" id="pLayers">
+  <div class="phead"><h2>Lapisan tubuh</h2><button class="close">×</button></div>
+  <div class="pbody">
+    <div id="presets"></div>
+    <div id="layerList"></div>
+    <p class="note">Angka % = transparansi lapisan (ketuk untuk 100 → 50 → 20%). Otot luar/tengah/dalam memakai transparansi yang sama.</p>
+  </div>
+</section>
+
+<section class="panel" id="pSearch">
+  <div class="phead"><h2>Cari bagian tubuh</h2><button class="close">×</button></div>
+  <div class="pbody">
+    <input id="q" type="search" placeholder="mis. jantung, biceps, nervus medianus, femur" autocomplete="off">
+    <div id="results"></div>
+  </div>
+</section>
+
+<section class="panel" id="pView">
+  <div class="phead"><h2>Sudut pandang</h2><button class="close">×</button></div>
+  <div class="pbody">
+    <div class="vgrid">
+      <button data-view="depan">Depan</button><button data-view="belakang">Belakang</button><button data-view="atas">Atas</button>
+      <button data-view="kiri">Sisi kiri</button><button data-view="kanan">Sisi kanan</button><button data-view="bawah">Bawah</button>
+    </div>
+    <p class="note">Geser 1 jari untuk memutar, cubit 2 jari untuk zoom, geser 2 jari untuk menggeser.</p>
+  </div>
+</section>
+
+<section class="panel" id="pInfo">
+  <div class="phead"><h2>Tentang</h2><button class="close">×</button></div>
+  <div class="pbody info">
+    <p><b>Atlas Anatomi 3D</b> — 4.484 struktur tubuh pria dewasa: kulit, otot (luar, tengah, dalam), rangka, sendi, organ, jantung & pembuluh darah, otak & saraf, kelenjar getah bening.</p>
+    <p>Nama ditampilkan dalam Bahasa Indonesia, Latin (Terminologia Anatomica) dan Inggris. Nama Indonesia disusun otomatis dari istilah medis; sebagian masih berupa istilah Latin.</p>
+    <button class="big" id="bOffline">Simpan semua data untuk offline (±23 MB)</button>
+    <p style="margin-top:14px"><b>Sumber & lisensi model</b><br>
+    Model 3D dari <a href="https://www.z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a> — “The libre 3D atlas of anatomy” (G. Kervyn, M. Zielinski), berbasis BodyParts3D © The Database Center for Life Science (K. Okubo), lisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
+    Konversi web: Svitylo 3D Anatomy Atlas data 1.2.0. Korteks otak: Brain for Blender (A. M. Winkler, CC BY-SA 3.0). Ginjal: Human Reference Atlas (CC BY 4.0). Telinga: OpenEar (CC BY 4.0).</p>
+    <p>Diubah untuk aplikasi ini: pembagian lapisan otot dan nama Bahasa Indonesia. Data aplikasi ini dibagikan dengan lisensi CC BY-SA 4.0. Detail: <a href="data/ATTRIBUTION.md" target="_blank">ATTRIBUTION</a> · <a href="data/LICENSES.md" target="_blank">LICENSES</a>.</p>
+    <p class="note">Untuk pembelajaran. Model belum melalui tinjauan anatomi independen.</p>
+  </div>
+</section>
+<script src="app.js"></script>
+</body>
+</html>
