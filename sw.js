@@ -1,4 +1,4 @@
-const SHELL = 'anatomi-shell-v1', DATA = 'anatomi-data-v1';
+const SHELL = 'anatomi-shell-v2', DATA = 'anatomi-data-v1';
 const FILES = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'data/meta.json', 'icons/icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
